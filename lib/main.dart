@@ -12,8 +12,16 @@ const emerald = Color(0xff174f43),
     ivory = Color(0xfff6f2e8);
 final localHost = LocalHost();
 final remote = RemoteTable();
+Future<void>? starting;
+Future<void> startHost() =>
+    starting ??= localHost.start().onError<Object>((e, st) {
+      starting = null;
+      Error.throwWithStackTrace(e, st);
+    });
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  startHost().catchError((_) {});
   runApp(const Majlis());
 }
 
@@ -67,19 +75,12 @@ class _LoungeState extends State<Lounge> {
   int index = 0;
   String name = '';
   Json? session;
-  Future<void>? starting;
   @override
   void initState() {
     super.initState();
-    host().catchError((_) {});
     restore();
   }
 
-  Future<void> host() =>
-      starting ??= localHost.start().onError<Object>((e, st) {
-        starting = null;
-        Error.throwWithStackTrace(e, st);
-      });
   Future<void> restore() async {
     try {
       final saved = await bridge.invokeMethod<String>('read');
@@ -127,7 +128,7 @@ class _LoungeState extends State<Lounge> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => Entry(kind: kind, initialName: name, host: host),
+      builder: (_) => Entry(kind: kind, initialName: name, host: startHost),
     );
     if (data == null || !mounted) return;
     setState(() {

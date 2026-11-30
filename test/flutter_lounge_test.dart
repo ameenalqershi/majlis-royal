@@ -48,6 +48,7 @@ void main() {
         ),
       ),
     );
+    await t.ensureVisible(find.text('A♠'));
     await t.tap(find.text('A♠'));
     await t.pumpAndSettle();
     await t.ensureVisible(find.text('نفّذ الحركة'));
