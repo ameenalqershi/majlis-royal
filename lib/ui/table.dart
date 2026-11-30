@@ -57,7 +57,8 @@ class _TablePageState extends State<TablePage> {
     pending = true;
     try {
       final s = await send('state', {});
-      if (mounted && (state?['rev'] != s['rev'] || error != null))
+      if (mounted &&
+          ((state == null || s['rev'] > state!['rev']) || error != null))
         setState(() {
           state = s;
           error = null;

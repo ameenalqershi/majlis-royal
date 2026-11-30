@@ -42,6 +42,11 @@ class _JackPaneState extends State<JackPane> {
     final g = widget.g, moves = g['moves'] as List, hand = g['hand'] as List;
     final opts =
         (card != null && card! < moves.length ? moves[card!] : []) as List;
+    final boardPainter = BoardPainter(
+      widget.players.length,
+      (g['board'] as List).cast<int>(),
+      opts.isEmpty ? {} : opts[move],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -53,11 +58,30 @@ class _JackPaneState extends State<JackPane> {
               fit: StackFit.expand,
               children: [
                 Image.asset('public/marble.png', fit: BoxFit.cover),
-                CustomPaint(
-                  painter: BoardPainter(
-                    widget.players.length,
-                    (g['board'] as List).cast<int>(),
-                    opts.isEmpty ? {} : opts[move],
+                LayoutBuilder(
+                  builder: (_, box) => GestureDetector(
+                    onTapUp: (tap) {
+                      if (opts.isEmpty) return;
+                      final point = tap.localPosition * (800 / box.maxWidth);
+                      final nearby = <int>[];
+                      for (var m = 0; m < opts.length; m++) {
+                        for (final id in opts[m]['pieces']) {
+                          if ((boardPainter.pos(id, g['board'][id]) - point)
+                                  .distance <
+                              22) {
+                            nearby.add(m);
+                            break;
+                          }
+                        }
+                      }
+                      if (nearby.isNotEmpty)
+                        setState(
+                          () => move =
+                              nearby[(nearby.indexOf(move) + 1) %
+                                  nearby.length],
+                        );
+                    },
+                    child: CustomPaint(painter: boardPainter),
                   ),
                 ),
               ],

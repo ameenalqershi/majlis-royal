@@ -7,6 +7,7 @@ cp -R dist/. guest/
 flutter pub get
 flutter analyze lib
 dart tool/check_games.dart
+flutter test test/flutter_lounge_test.dart
 flutter build apk --release
 out=build/android
 mkdir -p "$out"
