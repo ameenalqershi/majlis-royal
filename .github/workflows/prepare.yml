@@ -1,0 +1,47 @@
+name: Prepare tested compact APKs
+on:
+  push:
+    branches: ['build/sign-compact-0.6.1']
+    paths: ['.github/workflows/prepare.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: 46994880486
+          SOURCE: 46e548cd8bcde150e9657d59596d6d42991202d8
+        run: |
+          set -euo pipefail
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_RUN_ID" > prepare-run
+          git add prepare-run && git commit -m 'Record build transfer [skip ci]' && git push origin HEAD:build/sign-compact-0.6.1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .head_sha)" = "$SOURCE"
+          for i in {1..120}; do
+            if gh run download "$RUN" -n majlis-ci-apk -D "$RUNNER_TEMP/pkg" 2>/dev/null; then break; fi
+            if [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .status)" == completed ]]; then gh run download "$RUN" -n majlis-ci-apk -D "$RUNNER_TEMP/pkg"; break; fi
+            sleep 15
+          done
+          cd "$RUNNER_TEMP/pkg"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          for abi in arm64-v8a armeabi-v7a; do
+            "$bt/aapt" dump badging "majlis-$abi.apk" | grep -Fx "native-code: '$abi'"
+          done
+          for apk in majlis*.apk; do "$bt/apksigner" verify "$apk"; done
+          sha256sum majlis*.apk > "$GITHUB_WORKSPACE/ci.sha256"
+          tar cf "$RUNNER_TEMP/packages.tar" majlis*.apk
+          cd "$GITHUB_WORKSPACE"
+          mkdir parts
+          split -b 393216 -d -a 4 "$RUNNER_TEMP/packages.tar" "$RUNNER_TEMP/part-"
+          for f in "$RUNNER_TEMP"/part-*; do base64 -w0 "$f" > "parts/$(basename "$f").b64"; done
+          git add parts ci.sha256
+          git ls-files -s parts > package.index
+          git add package.index
+          git commit -m "Transfer verified phone releases for offline signing [skip ci]"
+          git push origin HEAD:build/sign-compact-0.6.1
