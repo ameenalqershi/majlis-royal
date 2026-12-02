@@ -21,7 +21,7 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           echo "$GITHUB_RUN_ID" > prepare-run
-          git add prepare-run && git commit -m 'Record build transfer [skip ci]' && git push origin HEAD:build/sign-compact-0.6.1
+          git add prepare-run && git commit -m 'Record build transfer [skip ci]' && git pull --rebase origin build/sign-compact-0.6.1 && git push origin HEAD:build/sign-compact-0.6.1
           test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .head_sha)" = "$SOURCE"
           for i in {1..120}; do
             if gh run download "$RUN" -n majlis-ci-apk -D "$RUNNER_TEMP/pkg" 2>/dev/null; then break; fi
@@ -44,4 +44,5 @@ jobs:
           git ls-files -s parts > package.index
           git add package.index
           git commit -m "Transfer verified phone releases for offline signing [skip ci]"
+          git pull --rebase origin build/sign-compact-0.6.1
           git push origin HEAD:build/sign-compact-0.6.1
