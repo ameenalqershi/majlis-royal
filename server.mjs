@@ -11,7 +11,8 @@ const server=http.createServer(async(req,res)=>{
   try {
     const path=new URL(req.url,'http://localhost').pathname;
     if(path.startsWith('/api/')) {
-      if(req.method!=='POST' || req.headers['content-type']!=='application/json') throw Error('طلب غير صالح');
+      const mediaType = req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase();
+      if (req.method !== 'POST' || mediaType !== 'application/json') throw Error('طلب غير صالح');
       const chunks=[];
       let bytes=0;
       for await(const chunk of req){
