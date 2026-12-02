@@ -8,6 +8,14 @@ import assert from 'node:assert/strict';
 const url=process.env.MAJLIS_URL || 'http://127.0.0.1:8787';
 const capacity = Number(process.env.MERCY_SEATS || 2);
 assert.ok([2, 3, 4, 5, 6].includes(capacity), 'supported No Mercy capacity');
+// Dart's HttpClient includes a charset parameter on JSON requests.
+const hostInfo = await fetch(url + '/api/network', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json; charset=utf-8'},
+  body: '{}',
+});
+assert.equal(hostInfo.status, 200);
+assert.ok(Array.isArray((await hostInfo.json()).urls));
 const output=process.env.PREVIEW_DIR || 'build/previews';
 await mkdir(output,{recursive:true});
 const profile=await mkdtemp(join(tmpdir(),'majlis-browser-'));

@@ -1,4 +1,4 @@
-// Exercise the installed APK, its visible WebView, and the host running inside it.
+// Exercise the installed APK, its Flutter interface, and the host running inside it.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,16 +27,16 @@ async function waitForLounge() {
   let lastError;
   while (Date.now() < deadline) {
     try {
-      // The native server starts after the engine WebView loads. Wait for it
-      // before asking Android for the visible WebView's accessibility tree.
+      // Wait for the Dart host and Flutter semantics tree.
       await request('network');
       const dump = adb('shell', 'uiautomator', 'dump', '/sdcard/majlis-ui.xml');
       if (dump.includes('dumped')) {
         const ui = adb('shell', 'cat', '/sdcard/majlis-ui.xml');
+        assert.ok(!ui.includes('android.webkit.WebView'));
         if (ui.includes('العب أونو') && ui.includes('العب جاكارو')) return;
       }
     } catch (error) {
-      // The accessibility service can restart as WebView attaches.
+      // The accessibility service can restart during launch.
       lastError = error;
     }
     await delay(1000);
