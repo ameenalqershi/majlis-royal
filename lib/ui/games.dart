@@ -57,7 +57,7 @@ class _JackPaneState extends State<JackPane> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset('public/marble.png', fit: BoxFit.cover),
+                Image.asset('guest/marble.webp', fit: BoxFit.cover),
                 LayoutBuilder(
                   builder: (_, box) => GestureDetector(
                     onTapUp: (tap) {

@@ -80,18 +80,23 @@ jobs:
         run: |
           mkdir -p build/published
           gh release download "$RELEASE_TAG" --pattern '*.apk' --dir build/published
-          apks=(build/published/*.apk)
-          test "${#apks[@]}" -eq 1
-          versioned_apk="majlis-${RELEASE_TAG#v}.apk"
-          test "$(basename "${apks[0]}")" = "$versioned_apk"
-          cmp "${apks[0]}" "downloads/$versioned_apk"
+          name="majlis-${RELEASE_TAG#v}"
+          universal="build/published/$name.apk"
+          cmp "$universal" "downloads/$name.apk"
           if [[ "$PRERELEASE" == "false" ]]; then
-            cmp "${apks[0]}" downloads/majlis-latest.apk
+            cmp "$universal" downloads/majlis-latest.apk
           fi
-          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          "$signer" verify --verbose "${apks[0]}"
-          "$signer" verify --print-certs "${apks[0]}" | grep -F 'certificate SHA-256 digest: 6d7a0fbd81bf3b5c06545f49a6f82ac87aa8d2047a00e263249dd58e9405d1f3'
-          echo "APK_TO_TEST=${apks[0]}" >> "$GITHUB_ENV"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          for apk in build/published/*.apk; do
+            "$bt/apksigner" verify --verbose "$apk"
+            "$bt/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: 6d7a0fbd81bf3b5c06545f49a6f82ac87aa8d2047a00e263249dd58e9405d1f3'
+          done
+          if [[ "$RELEASE_TAG" == v0.6.1 ]]; then
+            for abi in arm64-v8a armeabi-v7a; do
+              "$bt/aapt" dump badging "build/published/$name-$abi.apk" | grep -Fx "native-code: '$abi'"
+            done
+          fi
+          echo "APK_TO_TEST=$universal" >> "$GITHUB_ENV"
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -110,7 +115,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: majlis-ci-apk
-          path: build/android/majlis.apk
+          path: |
+            build/android/majlis.apk
+            build/android/majlis-arm64-v8a.apk
+            build/android/majlis-armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload Android diagnostics

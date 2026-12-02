@@ -23,7 +23,7 @@
       rgba(16, 41, 35, 0.76) 39%,
       transparent 66%
     ),
-    url('/table.png') left 52% / 83% auto no-repeat;
+    url('/table.webp') left 52% / 83% auto no-repeat;
 }
 .heroCopy {
   width: 49%;
@@ -57,7 +57,7 @@
   .photo {
     background:
       linear-gradient(0deg, #102923 0%, #102923 33%, rgba(16, 41, 35, 0.93) 48%, transparent 70%),
-      url('/table.png') 38% top / auto 61% no-repeat;
+      url('/table.webp') 38% top / auto 61% no-repeat;
   }
   .heroCopy {
     width: 100%;
@@ -137,7 +137,7 @@
 .jackCover .photo {
   background:
     linear-gradient(0deg, #102923 4%, rgba(16, 41, 35, 0.96) 30%, transparent 68%),
-    url('/table.png') 38% top / auto 78% no-repeat;
+    url('/table.webp') 38% top / auto 78% no-repeat;
 }
 .mercyCover .outline {
   background: #3e2024b3;
@@ -175,7 +175,7 @@
   }
   .jackCover .photo {
     background-image:
-      linear-gradient(270deg, #102923f5 1%, #102923c9 39%, #10292315 85%), url('/table.png');
+      linear-gradient(270deg, #102923f5 1%, #102923c9 39%, #10292315 85%), url('/table.webp');
   }
   .collection .hero h2 {
     font-size: 36px;
@@ -357,7 +357,7 @@
 }
 #landing .hero.jackCover .photo {
   background-image:
-    url('/table.png'),
+    url('/table.webp'),
     radial-gradient(70% 55% at 70% 25%, rgba(227, 184, 102, 0.4), transparent 70%),
     radial-gradient(60% 50% at 15% 15%, rgba(60, 67, 128, 0.9), transparent 70%),
     linear-gradient(160deg, #20284f, #12162f);

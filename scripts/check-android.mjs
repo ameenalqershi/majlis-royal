@@ -81,6 +81,12 @@ try {
   adb('install', '-r', apk);
   adb('shell', 'am', 'start', '-W', '-n', 'games.majlis.royal/games.majlis.MainActivity');
   await waitForLounge();
+  for (const asset of ['table.webp', 'marble.webp']) {
+    const response = await fetch(origin + '/' + asset);
+    assert.equal(response.headers.get('content-type'), 'image/webp');
+    const data = Buffer.from(await response.arrayBuffer());
+    assert.equal(data.toString('ascii', 8, 12), 'WEBP');
+  }
   for (const seats of [4, 6]) await exerciseTable('jackaroo', seats);
   for (const seats of [2, 3, 4, 5, 6]) await exerciseTable('mercy', seats);
   console.log('Verified the installed APK, Arabic lounge, native LAN host and both engines.');

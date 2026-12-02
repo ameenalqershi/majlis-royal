@@ -61,6 +61,7 @@ class LocalHost {
                 'css': 'text/css',
                 'html': 'text/html; charset=utf-8',
                 'jpg': 'image/jpeg',
+                'webp': 'image/webp',
                 'png': 'image/png',
                 'ttf': 'font/ttf',
               }[ext] ??
