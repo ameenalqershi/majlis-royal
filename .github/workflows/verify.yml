@@ -1,0 +1,75 @@
+name: Test compact release upgrades
+on:
+  push:
+    branches: ['build/sign-club-0.7.0']
+    paths: ['signed.sha256']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "$GITHUB_RUN_ID" > verify-run
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add verify-run && git commit -m 'Record signed verification [skip ci]' && git push origin HEAD:build/sign-club-0.7.0
+      - uses: actions/checkout@v4
+        with:
+          ref: ee663c7475264fa05797f316a7a3989cb31a978c
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the exact signed release packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          for f in parts/*.b64; do base64 -d "$f"; done | tar -xf - -C "$RUNNER_TEMP/pkg"
+          cd "$RUNNER_TEMP/pkg"
+          sha256sum --check "$GITHUB_WORKSPACE/ci.sha256"
+          git apply --binary "$GITHUB_WORKSPACE"/patches/*.diff
+          sha256sum --check "$GITHUB_WORKSPACE/signed.sha256"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          for apk in majlis*.apk; do
+            "$bt/apksigner" verify --verbose --print-certs "$apk" | grep -F 'certificate SHA-256 digest: 6d7a0fbd81bf3b5c06545f49a6f82ac87aa8d2047a00e263249dd58e9405d1f3'
+            "$bt/aapt" dump badging "$apk" | grep "^package: name='games.majlis.royal' versionCode='11' versionName='0.7.0'"
+          done
+          for abi in arm64-v8a armeabi-v7a; do
+            "$bt/aapt" dump badging "majlis-$abi.apk" | grep -Fx "native-code: '$abi'"
+          done
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install source/downloads/majlis-0.6.1.apk
+            node source/scripts/check-android.mjs "$RUNNER_TEMP/pkg/majlis.apk"
+            bash -e -o pipefail -c 'abis=$(adb shell getprop ro.product.cpu.abilist | tr -d "\r"); echo "EMULATOR_ABIS=$abis"; for abi in arm64-v8a armeabi-v7a; do if [[ ",$abis," == *",$abi,"* ]]; then node source/scripts/check-android.mjs "$RUNNER_TEMP/pkg/majlis-$abi.apk"; touch "verified-$abi"; echo "PLAY_VERIFIED=$abi"; fi; done'
+      - name: Exercise remaining supported phone ABIs on Android 11
+        if: hashFiles('verified-armeabi-v7a') == '' || hashFiles('verified-arm64-v8a') == ''
+        uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          avd-name: phone-compat
+          disable-animations: true
+          script: |
+            adb install source/downloads/majlis-0.6.1.apk
+            bash -e -o pipefail -c 'abis=$(adb shell getprop ro.product.cpu.abilist | tr -d "\r"); echo "EMULATOR_ABIS=$abis"; for abi in arm64-v8a armeabi-v7a; do if [[ ! -e "verified-$abi" && ",$abis," == *",$abi,"* ]]; then node source/scripts/check-android.mjs "$RUNNER_TEMP/pkg/majlis-$abi.apk"; touch "verified-$abi"; echo "PLAY_VERIFIED=$abi"; fi; done'
+      - name: Store verified release artifacts
+        run: |
+          mkdir signed
+          cp "$RUNNER_TEMP/pkg/"*.apk signed/
+          git add signed
+          git commit -m 'Store tested and signed phone releases [skip ci]'
+          git push origin HEAD:build/sign-club-0.7.0
