@@ -91,8 +91,9 @@ jobs:
             "$bt/apksigner" verify --verbose "$apk"
             "$bt/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: 6d7a0fbd81bf3b5c06545f49a6f82ac87aa8d2047a00e263249dd58e9405d1f3'
           done
-          if [[ "$RELEASE_TAG" == v0.6.1 ]]; then
+          if [[ -f "downloads/$name-arm64-v8a.apk" ]]; then
             for abi in arm64-v8a armeabi-v7a; do
+              cmp "build/published/$name-$abi.apk" "downloads/$name-$abi.apk"
               "$bt/aapt" dump badging "build/published/$name-$abi.apk" | grep -Fx "native-code: '$abi'"
             done
           fi
