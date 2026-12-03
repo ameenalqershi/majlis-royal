@@ -1,0 +1,30 @@
+name: Inspect shared Figma design
+on:
+  push:
+    branches: ['build/figma-reference']
+    paths: ['.github/workflows/reference.yml']
+permissions: { contents: write }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save playwright-core@1.58.2
+          CHROME="$(command -v google-chrome)" node reference.cjs
+          python3 - <<'PY'
+          from PIL import Image
+          import base64,io
+          from pathlib import Path
+          im=Image.open('capture/overview.jpg')
+          for col in range(4):
+            for row in range(5):
+              cut=im.crop((col*650,row*640,(col+1)*650,(row+1)*640))
+              buf=io.BytesIO();cut.save(buf,'JPEG',quality=88)
+              Path(f'capture/tile-{col}-{row}.txt').write_bytes(base64.b64encode(buf.getvalue()))
+          im.thumbnail((680,850));buf=io.BytesIO();im.save(buf,'JPEG',quality=84)
+          Path('capture/preview.txt').write_bytes(base64.b64encode(buf.getvalue()))
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add capture/*.txt && git commit -m 'Record public design view for implementation [skip ci]' && git push origin HEAD:build/figma-reference
