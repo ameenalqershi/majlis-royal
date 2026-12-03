@@ -7,14 +7,14 @@ const games = [
   {
     kind: 'jackaroo', id: 'create', title: 'جاكارو', latin: 'JACKAROO',
     meta: 'لعبة شراكة · ٤ أو ٦ لاعبين', play: 'العب جاكارو',
-    description: 'حرّك أحجارك عبر لوح الرخام وساعد شريكك على بلوغ الأمان.',
+    description: 'حرّك أحجارك على مسار اللوحة وساعد شريكك على بلوغ الأمان.',
   },
 ];
 
 export function Lounge({ resume, onEntry, onGuide }) {
   return <main id="landing">
     <div className="libraryHead">
-      <div><div className="eyebrow dark"><b/> صالة الألعاب المحلية</div><h1>اختر طاولتك</h1></div>
+      <div><div className="eyebrow dark"><b/> صالة الألعاب المحلية</div><h1>ليلة اللعب تبدأ هنا</h1></div>
       <button className="light" id="join" onClick={() => onEntry('join')}>انضم إلى طاولة</button>
     </div>
     <section className="collection" aria-label="ألعاب المجلس">

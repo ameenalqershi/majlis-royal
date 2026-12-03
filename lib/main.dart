@@ -5,11 +5,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'native/network.dart';
 import 'native/game.dart';
 import 'ui/table.dart';
+import 'ui/club.dart';
+import 'ui/games.dart';
 
 const bridge = MethodChannel('games.majlis/device');
-const emerald = Color(0xff174f43),
-    gold = Color(0xffb69755),
-    ivory = Color(0xfff6f2e8);
 final localHost = LocalHost();
 final remote = RemoteTable();
 Future<void>? starting;
@@ -43,14 +42,39 @@ class Majlis extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: emerald,
-        primary: emerald,
-        surface: ivory,
+        seedColor: clubViolet,
+        primary: clubViolet,
+        surface: Colors.white,
       ),
-      scaffoldBackgroundColor: ivory,
+      scaffoldBackgroundColor: clubPaper,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: clubViolet,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: 'Tajawal',
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        indicatorColor: Color(0xffe6e2fc),
+        height: 64,
+      ),
       fontFamily: 'Tajawal',
       appBarTheme: const AppBarTheme(
-        backgroundColor: ivory,
+        backgroundColor: clubPaper,
         centerTitle: false,
       ),
       textTheme: const TextTheme(
@@ -124,11 +148,11 @@ class _LoungeState extends State<Lounge> {
       await openTable();
       return;
     }
-    final data = await showModalBottomSheet<Json>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => Entry(kind: kind, initialName: name, host: startHost),
+    final data = await Navigator.push<Json>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Entry(kind: kind, initialName: name, host: startHost),
+      ),
     );
     if (data == null || !mounted) return;
     setState(() {
@@ -142,8 +166,25 @@ class _LoungeState extends State<Lounge> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: const Icon(Icons.diamond_outlined, color: emerald),
-      title: const Text('المجلس الملكي'),
+      title: const Text(
+        'المجلس',
+        style: TextStyle(fontFamily: 'Alexandria', fontWeight: FontWeight.bold),
+      ),
+      actions: const [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 22),
+          child: Text(
+            'MAJLIS.',
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontSize: 19,
+              letterSpacing: 1,
+              fontWeight: FontWeight.w900,
+              color: clubInk,
+            ),
+          ),
+        ),
+      ],
     ),
     body: SafeArea(
       child: Center(
@@ -163,7 +204,7 @@ class _LoungeState extends State<Lounge> {
                 ),
               if (index == 0) ...[
                 Text(
-                  'صالة الألعاب',
+                  'ليلة اللعب تبدأ هنا',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 14),
@@ -260,70 +301,108 @@ class GameTile extends StatelessWidget {
       button: true,
       label: 'العب ' + title,
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
-        color: emerald,
-        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
+        color: mercy ? clubViolet : clubInk,
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            height: 180,
+            height: 174,
             child: Stack(
-              fit: StackFit.expand,
               children: [
-                Image.asset(
-                  mercy ? 'guest/mercy-cover.jpg' : 'guest/table.webp',
-                  fit: BoxFit.cover,
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerRight,
-                      end: Alignment.centerLeft,
-                      colors: [
-                        const Color(0xff071e19),
-                        const Color(0xdd0a211d),
-                        Colors.black.withValues(alpha: .02),
-                      ],
-                      stops: const [0, .28, 1],
+                Positioned(
+                  left: 14,
+                  top: 11,
+                  child: Text(
+                    mercy ? 'NO MERCY' : 'JACKAROO',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.6,
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(22),
+                if (mercy) ...[
+                  Positioned(
+                    left: 14,
+                    bottom: -8,
+                    width: 65,
+                    child: Transform.rotate(
+                      angle: -.26,
+                      child: const ClubUnoCard('r7'),
+                    ),
+                  ),
+                  Positioned(
+                    left: 64,
+                    bottom: 9,
+                    width: 64,
+                    child: Transform.rotate(
+                      angle: .12,
+                      child: const ClubUnoCard('wd10'),
+                    ),
+                  ),
+                ] else
+                  Positioned(
+                    left: -20,
+                    bottom: -68,
+                    width: 194,
+                    height: 194,
+                    child: Transform.rotate(
+                      angle: -.22,
+                      child: CustomPaint(
+                        painter: BoardPainter(4, List.filled(16, -1), {}),
+                      ),
+                    ),
+                  ),
+                PositionedDirectional(
+                  start: 18,
+                  top: 34,
+                  end: 120,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        mercy ? '٢–٦ لاعبين' : '٤ أو ٦ لاعبين',
-                        style: const TextStyle(color: Color(0xffffd990)),
-                      ),
                       Text(
                         title,
                         style: const TextStyle(
                           fontFamily: 'Alexandria',
-                          fontSize: 29,
                           color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'افتح الطاولة',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(
-                            Icons.arrow_forward,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ],
+                      const SizedBox(height: 4),
+                      Text(
+                        mercy ? '٢ إلى ٦ لاعبين' : '٤ أو ٦ لاعبين',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
+                  ),
+                ),
+                PositionedDirectional(
+                  start: 18,
+                  bottom: 16,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: mercy ? Colors.white : clubLime,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      'العب الآن',
+                      style: TextStyle(
+                        color: mercy ? clubViolet : clubInk,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -410,26 +489,57 @@ class _EntryState extends State<Entry> {
   @override
   Widget build(BuildContext context) {
     final join = widget.kind == 'join';
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          0,
-          24,
-          24 + MediaQuery.viewInsetsOf(context).bottom,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('المجلس'),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.all(14),
+            child: Text('MAJLIS.', textDirection: TextDirection.ltr),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: FilledButton(
+            onPressed: busy ? null : submit,
+            child: Text(join ? 'انضم إلى الطاولة' : 'أنشئ الطاولة'),
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           children: [
             Text(
-              join
-                  ? 'دعوة الطاولة'
-                  : widget.kind == 'mercy'
-                  ? 'طاولة أونو لا ترحم'
-                  : 'طاولة جاكارو',
-              style: Theme.of(context).textTheme.titleLarge,
+              join ? 'ادخل إلى اللعبة' : 'جهّز طاولتك',
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(18),
+              margin: const EdgeInsets.only(bottom: 18),
+              decoration: BoxDecoration(
+                color: clubInk,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: join
+                  ? TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: clubLime),
+                      onPressed: () => scan('camera'),
+                      icon: const Icon(Icons.qr_code_scanner, size: 36),
+                      label: const Text('امسح رمز الطاولة'),
+                    )
+                  : Text(
+                      widget.kind == 'mercy' ? 'أونو لا ترحم' : 'جاكارو',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
             TextField(
               controller: name,
               maxLength: 24,
@@ -481,11 +591,6 @@ class _EntryState extends State<Entry> {
                 error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: busy ? null : submit,
-              child: Text(join ? 'انضم إلى الطاولة' : 'أنشئ الطاولة'),
-            ),
           ],
         ),
       ),

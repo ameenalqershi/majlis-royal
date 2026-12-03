@@ -2,9 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr/qr.dart';
-import '../main.dart' show bridge, emerald, localHost, remote, message;
+import '../main.dart' show bridge, localHost, remote, message;
 import '../native/game.dart';
 import 'games.dart';
+import 'club.dart';
 
 class TablePage extends StatefulWidget {
   const TablePage({super.key, required this.session});
@@ -133,6 +134,116 @@ class _TablePageState extends State<TablePage> {
     final url = address == null
         ? null
         : '$address/?room=' + widget.session['code'];
+    if (s != null && g != null) {
+      final gameName = mercy ? 'أونو لا ترحم' : 'جاكارو';
+      final winner = g['winner'] as int?;
+      if (winner != null)
+        return Theme(
+          data: arenaTheme(Theme.of(context)),
+          child: ClubResult(
+            winner: mercy
+                ? players[winner]
+                : '${players[winner]} و${players[winner + players.length ~/ 2]}',
+            team: !mercy,
+            rematch: hosting && !acting ? () => action('start') : null,
+            exit: () => Navigator.pop(context),
+          ),
+        );
+      return Theme(
+        data: arenaTheme(Theme.of(context)),
+        child: Scaffold(
+          backgroundColor: clubInk,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.circle, size: 8, color: clubIce),
+                        const SizedBox(width: 5),
+                        const Text(
+                          'LAN',
+                          style: TextStyle(
+                            color: clubIce,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        PopupMenuButton<String>(
+                          tooltip: 'خيارات الطاولة',
+                          iconSize: 17,
+                          onSelected: (v) {
+                            if (v == 'leave') {
+                              leave();
+                            } else {
+                              Navigator.pop(context);
+                            }
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(
+                              value: 'back',
+                              child: Text('العودة إلى الصالة'),
+                            ),
+                            PopupMenuItem(
+                              value: 'leave',
+                              child: Text('مغادرة الطاولة'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '$gameName · ${players.length} لاعبين',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Alexandria',
+                        fontSize: 23,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      mercy
+                          ? 'طاولة ${s['code']}'
+                          : 'الجولة ${g['round']}  ·  ${s['code']}',
+                      style: const TextStyle(color: clubMuted, fontSize: 15),
+                    ),
+                    const Divider(height: 25, color: clubLine, thickness: .8),
+                    if (error != null)
+                      TextButton.icon(
+                        onPressed: refresh,
+                        icon: const Icon(Icons.wifi_off),
+                        label: Text(error!),
+                      ),
+                    ArenaPlayers(players: players, me: me, g: g, jack: !mercy),
+                    const SizedBox(height: 8),
+                    if (mercy)
+                      MercyPane(
+                        key: ValueKey(s['rev']),
+                        g: g,
+                        me: me,
+                        players: players,
+                        play: (a) => action('play', a),
+                      )
+                    else
+                      JackPane(
+                        key: ValueKey(s['rev']),
+                        g: g,
+                        me: me,
+                        players: players,
+                        play: (a) => action('play', a),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -175,20 +286,54 @@ class _TablePageState extends State<TablePage> {
                     'مقاعد الطاولة',
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  Text('رمز المجلس  ' + s['code']),
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: clubViolet,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'رمز الطاولة',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        SelectableText(
+                          s['code'],
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 31,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        LinearProgressIndicator(
+                          value: players.length / s['capacity'],
+                          color: clubLime,
+                          backgroundColor: clubPanel,
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < s['capacity']; i++)
-                    ListTile(
-                      leading: CircleAvatar(child: Text('${i + 1}')),
-                      title: Text(
-                        i < players.length ? players[i] : 'مقعد شاغر',
-                      ),
-                      trailing: Text(
-                        i == 0
-                            ? 'المضيف'
-                            : i == me
-                            ? 'أنت'
-                            : '',
+                    Card(
+                      child: ListTile(
+                        leading: CircleAvatar(child: Text('${i + 1}')),
+                        title: Text(
+                          i < players.length ? players[i] : 'مقعد شاغر',
+                        ),
+                        trailing: Text(
+                          i == 0
+                              ? 'المضيف'
+                              : i == me
+                              ? 'أنت'
+                              : '',
+                        ),
                       ),
                     ),
                   if (hosting) ...[
@@ -268,53 +413,6 @@ class _TablePageState extends State<TablePage> {
                   ] else
                     const Center(
                       child: Text('بانتظار اكتمال المقاعد وبدء المضيف للجولة'),
-                    ),
-                ],
-                if (g != null) ...[
-                  if (g['winner'] != null)
-                    Card(
-                      color: const Color(0xffe6d5aa),
-                      child: ListTile(
-                        leading: const Icon(Icons.emoji_events),
-                        title: Text(
-                          mercy
-                              ? 'فاز ${players[g['winner']]}'
-                              : 'فاز فريق ${players[g['winner']]} و${players[g['winner'] + players.length ~/ 2]}',
-                        ),
-                        trailing: hosting
-                            ? TextButton(
-                                onPressed: () => action('start'),
-                                child: const Text('جولة جديدة'),
-                              )
-                            : null,
-                      ),
-                    )
-                  else
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.adjust, color: emerald),
-                      title: Text(
-                        g['turn'] == me
-                            ? 'دورك الآن'
-                            : 'دور ${players[g['turn']]}',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                  if (mercy)
-                    MercyPane(
-                      key: ValueKey(s!['rev']),
-                      g: g,
-                      me: me,
-                      players: players,
-                      play: (a) => action('play', a),
-                    )
-                  else
-                    JackPane(
-                      key: ValueKey(s!['rev']),
-                      g: g,
-                      me: me,
-                      players: players,
-                      play: (a) => action('play', a),
                     ),
                 ],
               ],
