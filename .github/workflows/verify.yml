@@ -18,7 +18,7 @@ jobs:
           git add verify-run && git commit -m 'Record signed verification [skip ci]' && git push origin HEAD:build/sign-club-0.7.0
       - uses: actions/checkout@v4
         with:
-          ref: ee663c7475264fa05797f316a7a3989cb31a978c
+          ref: c3d0d4129181829dfd2c7cd007040402c31975b9
           path: source
       - uses: actions/setup-node@v4
         with:
