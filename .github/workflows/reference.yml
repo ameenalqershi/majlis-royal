@@ -12,7 +12,9 @@ jobs:
       - run: |
           npm install --no-save playwright-core@1.58.2
           CHROME="$(command -v google-chrome)" node reference.cjs
-          python3 - <<'PY'
+          python3 -m venv "$RUNNER_TEMP/ref-venv"
+          "$RUNNER_TEMP/ref-venv/bin/pip" -q install Pillow
+          "$RUNNER_TEMP/ref-venv/bin/python" - <<'PY'
           from PIL import Image
           import base64,io
           from pathlib import Path
