@@ -333,12 +333,12 @@ class BoardPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     p.style = PaintingStyle.fill;
-    void label(String t, Offset o, double sz) {
+    void label(String t, Offset o, double sz, Color color) {
       final tp = TextPainter(
         text: TextSpan(
           text: t,
           style: TextStyle(
-            color: Colors.white,
+            color: color,
             fontFamily: 'Tajawal',
             fontSize: sz,
             fontWeight: FontWeight.bold,
@@ -350,8 +350,17 @@ class BoardPainter extends CustomPainter {
     }
 
     c.drawCircle(center, 72, p..color = const Color(0xff202b4d));
-    label('JACKAROO', center - const Offset(0, 20), 30);
-    label('CLUB', center + const Offset(0, 20), 25);
+    c.drawCircle(
+      center,
+      72,
+      p
+        ..color = const Color(0xff56668d)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+    p.style = PaintingStyle.fill;
+    label('JACKAROO', center - const Offset(0, 20), 30, Colors.white);
+    label('CLUB', center + const Offset(0, 20), 25, clubIce);
     for (var id = 0; id < board.length; id++) {
       final o = pos(id, board[id]);
       c.drawCircle(o + const Offset(1, 2), 12, p..color = Colors.black54);
@@ -656,6 +665,33 @@ class ClubUnoCard extends StatelessWidget {
                                 : wild
                                 ? clubPanel
                                 : Colors.white.withValues(alpha: .12),
+                            gradient: wild && !back
+                                ? SweepGradient(
+                                    colors: [
+                                      for (final k in [
+                                        'r',
+                                        'r',
+                                        'b',
+                                        'b',
+                                        'g',
+                                        'g',
+                                        'y',
+                                        'y',
+                                      ])
+                                        pigments[k]!,
+                                    ],
+                                    stops: const [
+                                      0,
+                                      .25,
+                                      .25,
+                                      .5,
+                                      .5,
+                                      .75,
+                                      .75,
+                                      1,
+                                    ],
+                                  )
+                                : null,
                             border: Border.all(color: Colors.white, width: 1.6),
                           ),
                         ),
@@ -665,6 +701,7 @@ class ClubUnoCard extends StatelessWidget {
                         right: 3,
                         child: Text(
                           back ? '◆' : label,
+                          textDirection: TextDirection.ltr,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: size * .14,
@@ -696,6 +733,7 @@ class ClubUnoCard extends StatelessWidget {
                           quarterTurns: 2,
                           child: Text(
                             back ? '◆' : label,
+                            textDirection: TextDirection.ltr,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: size * .14,
