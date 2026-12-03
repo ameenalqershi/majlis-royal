@@ -18,7 +18,7 @@ void main() {
       await t.tap(find.text(title));
       await t.pumpAndSettle();
       expect(find.text('عدد المقاعد'), findsOneWidget);
-      await t.tapAt(const Offset(20, 20));
+      await t.pageBack();
       await t.pumpAndSettle();
     }
     await t.tap(find.text('الانضمام'));

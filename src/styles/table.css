@@ -134,3 +134,24 @@ body:has(.playingRoom) {
   .playingRoom .handLink { display: inline-flex; align-items: center; min-height: 32px; color: #205641; text-underline-offset: 3px; font-weight: 700; }
   .playingRoom #playerHand { scroll-margin-block-start: 10px; }
 }
+
+/* Shared palette for the native table and local browser guests. */
+body:has(.playingRoom), #root > .gameNav { background: #10132a; }
+.playingRoom .tableStatus, .playingRoom .gameDock, .boardFrame {
+  color: white; background: #252d52; border-color: #434f79;
+}
+.playingRoom .tableStatus.myTurn { background: #252d52; border-inline-start-color: #d6ff66; }
+.myTurn .turnMessage h2 i { background: #d6ff66; }
+.playingRoom .felt { background: radial-gradient(ellipse, #36426f, #191f3d); box-shadow: none; border-color: #434f79; }
+.playingRoom .playersRail li { background: #252d52; }
+.playingRoom .playersRail li.current { background: #d6ff66; color: #10132a; }
+.playingRoom .gameDock :is(.solid,.gold) { background: #d6ff66; color: #10132a; }
+.playingRoom .gameDock .handTitle h3, .playingRoom .turnMessage h2 { color: white; }
+.playingRoom :is(.turnMessage p,.handTitle > span,.tableDetails summary,.tableDetails summary span,.gameDock .hint,.boardLegend) { color: #bec6de; }
+.playingRoom .card.chosen, .playingRoom .mercyHand .handCard:enabled { outline-color: #d6ff66; }
+.s0.dot { background: #20d9f3; }
+.s1.dot { background: #ff597d; }
+.s2.dot { background: #a189ff; }
+.s3.dot { background: #ffc74e; }
+.s4.dot { background: #79ecc5; }
+.s5.dot { background: #ff9369; }
