@@ -272,7 +272,7 @@ class GameTile extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 Image.asset(
-                  mercy ? 'public/mercy-cover.jpg' : 'public/table.png',
+                  mercy ? 'guest/mercy-cover.jpg' : 'guest/table.webp',
                   fit: BoxFit.cover,
                 ),
                 DecoratedBox(

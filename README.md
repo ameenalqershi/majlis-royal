@@ -2,7 +2,15 @@
 
 صالة ألعاب عربية للشبكات المحلية. تضم جاكارو لأربعة أو ستة لاعبين، وأونو لا ترحم من لاعبين إلى ستة على طاولة فردية. يستضيف هاتف أندرويد أو حاسوب الطاولة. ينضم اللاعبون من تطبيق Flutter أو من المتصفح على الشبكة نفسها.
 
-[تنزيل تطبيق أندرويد 0.6.0](https://github.com/ameenalqershi/majlis-royal/releases/download/v0.6.0/majlis-0.6.0.apk) · [صورة الصالة](docs/previews/flutter-lounge.jpg)
+## تنزيل إصدار الهاتف 0.6.1
+
+| الجهاز | حجم التنزيل | ملف التثبيت |
+|---|---:|---|
+| هاتف أندرويد حديث بمعالج ARM64 | 9.27 ميغابايت | [تنزيل ARM64](https://github.com/ameenalqershi/majlis-royal/releases/download/v0.6.1/majlis-0.6.1-arm64-v8a.apk) |
+| هاتف بمعالج ARM ‏32 بت | 8.80 ميغابايت | [تنزيل ARM ‏32 بت](https://github.com/ameenalqershi/majlis-royal/releases/download/v0.6.1/majlis-0.6.1-armeabi-v7a.apk) |
+| نوع المعالج غير معروف، أو محاكي x86_64 | 24.36 ميغابايت | [تنزيل الحزمة الشاملة](https://github.com/ameenalqershi/majlis-royal/releases/download/v0.6.1/majlis-0.6.1.apk) |
+
+تدعم الحزم Android 8 فأحدث. ثبّت ملفًا واحدًا فوق الإصدار السابق. الأحجام تخص ملف التنزيل قبل التثبيت.
 
 ## تشغيل المضيف على الحاسوب
 
@@ -40,8 +48,8 @@ npm start
 ## البناء والتحقق
 
 - للتطوير، شغّل `npm start` وفي طرفية ثانية `npm run dev`. يمرّر Vite طلبات اللعب إلى المضيف على المنفذ 8787.
-- لبناء APK تجريبي موقّع محليًا، شغّل `npm ci` ثم `npm run android` مع Flutter 3.41.9 وJDK 17 وAndroid SDK Platform 36 وBuild Tools 35.0.0. يمكن تحديد مجلد SDK عبر `ANDROID_HOME`. الناتج `build/android/majlis.apk`. لا تُرفع مفاتيح التوقيع إلى المستودع.
-- قبل نشر إصدار مستقر، أضف الحزمة الموقّعة إلى [مجلد التنزيلات](downloads/) باسم `majlis-<version>.apk`، وانسخ الملف نفسه إلى `majlis-latest.apk`. ارفع الملفين إلى `main` قبل إنشاء وسم الإصدار، وأرفق الحزمة المرقّمة بالإصدار. يتحقق GitHub Actions من تطابقها مع ملفَي التنزيل.
+- لبناء APK تجريبي موقّع محليًا، شغّل `npm ci` ثم `npm run android` مع Flutter 3.41.9 وJDK 17 وAndroid SDK Platform 36 وBuild Tools 35.0.0. يمكن تحديد مجلد SDK عبر `ANDROID_HOME`. تجد الحزمة الشاملة وحزمتَي ARM في `build/android/`. لا تُرفع مفاتيح التوقيع إلى المستودع.
+- قبل نشر إصدار مستقر، أضف الحزمة الموقّعة إلى [مجلد التنزيلات](downloads/) باسم `majlis-<version>.apk`، وانسخ الملف نفسه إلى `majlis-latest.apk`. ارفع الملفين إلى `main` قبل إنشاء وسم الإصدار، وأرفق الحزمة المرقّمة وحزمتَي المعالج المطابقتين بالإصدار. يتحقق GitHub Actions من تطابقها مع ملفَي التنزيل.
 - اختبارات المحرك والغرف: `node --test test/*.test.mjs`.
 - اختبار الواجهة: شغّل المضيف، ثم نفّذ `CHROME=/path/to/chromium node scripts/check-ui.mjs`. اضبط `MERCY_SEATS` بين 2 و6 لتحديد مقاعد أونو. يقود الاختبار متصفحًا مستقلًا لكل لاعب من الدعوة حتى الفوز وإعادة اللعب. يشمل التشغيل بمقعدين أيضًا دعوات QR وبدء جاكارو بأربعة وستة مقاعد. تكتب الأداة لقطات العرض في `build/previews`.
 - يشغّل GitHub Actions اختبارات المحرك والواجهة، ويبني APK ويختبر تثبيته وفتح الصالة واستضافة اللعبتين على محاكي Android 15. يمكن تشغيل فحص Android محليًا بعد البناء بالأمر `node scripts/check-android.mjs` مع جهاز اختبار أو محاكي متصل عبر `adb`.

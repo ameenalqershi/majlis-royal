@@ -1,7 +1,7 @@
 import { TableRules } from '../../core/table-rules.js';
 import { makeBoardGeometry } from './geometry.js';
 const marbleSurface=new Image();
-marbleSurface.src='/marble.png';
+marbleSurface.src='/marble.webp';
 export function drawBoard(canvas, positions, selected=[], targets=[], last=null) {
   const lettering='700 43px Alexandria';
   if(!document.fonts.check(lettering,'مجلس')){

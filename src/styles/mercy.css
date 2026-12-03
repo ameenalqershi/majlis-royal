@@ -16,7 +16,7 @@
   background:
     radial-gradient(ellipse at 50% 53%, #733841cc, transparent 65%),
     linear-gradient(120deg, #20171bfa, #49262bf5 49%, #271b20fa),
-    url('/marble.png') center/cover;
+    url('/marble.webp') center/cover;
   box-shadow:
     inset 0 0 0 5px #351e23,
     inset 0 0 0 6px #ae8e5959,

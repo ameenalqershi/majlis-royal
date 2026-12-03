@@ -1,7 +1,7 @@
 name: majlis_royal
 description: Native Arabic LAN game lounge
 publish_to: none
-version: 0.6.0+9
+version: 0.6.1+10
 environment:
   sdk: '>=3.9.0 <4.0.0'
 dependencies:
@@ -16,18 +16,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - public/table.png
-    - public/marble.png
-    - public/mercy-cover.jpg
     - guest/
     - licenses/
   fonts:
     - family: Alexandria
       fonts:
-        - asset: public/alexandria.ttf
+        - asset: guest/alexandria.ttf
     - family: Tajawal
       fonts:
-        - asset: public/tajawal-Medium.ttf
+        - asset: guest/tajawal-Medium.ttf
           weight: 500
-        - asset: public/tajawal-Bold.ttf
+        - asset: guest/tajawal-Bold.ttf
           weight: 700

@@ -16,6 +16,8 @@ android {
         versionCode flutter.versionCode
         versionName flutter.versionName
     }
+    // Compress native libraries for direct APK downloads. Android extracts the selected ABI at install time.
+    packaging { jniLibs { useLegacyPackaging = true } }
     buildTypes { release { signingConfig signingConfigs.debug } }
 }
 flutter { source '../..' }
